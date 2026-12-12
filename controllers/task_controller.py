@@ -1,12 +1,19 @@
-from fastapi import HTTPException, Depends
+
+from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 
 from schemas.task_schema import TaskCreate, TaskUpdate
 from services import task_service
 from database.connection import get_db
 
+router = APIRouter(
+    prefix="/tasks",
+    tags=["Tasks"]
+)
+
 
 # CREATE
+@router.post("/")
 def create_task(
     task: TaskCreate,
     db: Session = Depends(get_db)
@@ -20,11 +27,13 @@ def create_task(
 
 
 # READ ALL
+@router.get("/")
 def get_tasks(db: Session = Depends(get_db)):
     return task_service.get_tasks(db)
 
 
 # READ BY ID
+@router.get("/{task_id}")
 def get_task(
     task_id: int,
     db: Session = Depends(get_db)
@@ -32,15 +41,13 @@ def get_task(
     task = task_service.get_task(db, task_id)
 
     if not task:
-        raise HTTPException(
-            status_code=404,
-            detail="Task not found"
-        )
+        raise HTTPException(status_code=404, detail="Task not found")
 
     return task
 
 
 # UPDATE
+@router.put("/{task_id}")
 def update_task(
     task_id: int,
     updated_task: TaskUpdate,
@@ -49,10 +56,7 @@ def update_task(
     task = task_service.update_task(db, task_id, updated_task)
 
     if not task:
-        raise HTTPException(
-            status_code=404,
-            detail="Task not found"
-        )
+        raise HTTPException(status_code=404, detail="Task not found")
 
     return {
         "message": "Task updated successfully",
@@ -61,6 +65,7 @@ def update_task(
 
 
 # DELETE
+@router.delete("/{task_id}")
 def delete_task(
     task_id: int,
     db: Session = Depends(get_db)
@@ -68,17 +73,13 @@ def delete_task(
     deleted = task_service.delete_task(db, task_id)
 
     if not deleted:
-        raise HTTPException(
-            status_code=404,
-            detail="Task not found"
-        )
+        raise HTTPException(status_code=404, detail="Task not found")
 
-    return {
-        "message": "Task deleted successfully"
-    }
+    return {"message": "Task deleted successfully"}
 
 
 # FILTER BY STATUS
+@router.get("/status/{status}")
 def get_task_status(
     status: str,
     db: Session = Depends(get_db)

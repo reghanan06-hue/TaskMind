@@ -1,4 +1,4 @@
-from sqlalchemy import String, Integer
+from sqlalchemy import String, Integer # import classe String, Integer en sqlalchemy
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database.connection import Base
@@ -29,4 +29,16 @@ class User(Base):
         nullable=False
     )
 
-    tasks = relationship("Task", back_populates="user")
+    # tasks = relationship("Task", back_populates="user")
+    tasks = relationship(
+    "Task",
+    back_populates="user",
+    cascade="all, delete-orphan"
+)
+    profile = relationship(
+        "Profile",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan"
+
+    )

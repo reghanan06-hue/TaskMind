@@ -4,9 +4,9 @@ from typing import Literal
 class TaskCreate(BaseModel):
     title: str
     status: Literal["done", "not_done"]
-    idUser: int
-
+    user_id: int
+    
 class TaskUpdate(BaseModel):
     title: str
     status: Literal["done", "not_done"]
-    idUser: int
+    user_id: int

@@ -10,8 +10,7 @@ def create_task(db: Session, task):
     new_task = Task(
         title=task.title,
         status=task.status,
-        idUser=task.idUser
-    )
+        user_id=task.user_id    )
 
     db.add(new_task)
     db.commit()

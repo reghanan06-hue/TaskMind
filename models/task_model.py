@@ -1,3 +1,4 @@
+
 from sqlalchemy import String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -23,9 +24,12 @@ class Task(Base):
         nullable=False
     )
 
-    idUser: Mapped[int] = mapped_column(
+    user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id"),
         nullable=False
     )
 
-    user = relationship("User", back_populates="tasks")
+    user = relationship(
+        "User",
+        back_populates="tasks"
+    )
