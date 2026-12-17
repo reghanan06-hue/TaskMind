@@ -1,10 +1,8 @@
 from fastapi import HTTPException, Depends
 from sqlalchemy.orm import Session
-
-from schemas.user_schema import UserCreate, UserUpdate
+from schemas.user_schema import UserCreate, UserUpdate, UserLogin
 from services import user_service
 from database.connection import get_db
-
 
 # CREATE
 def create_user(
@@ -100,4 +98,32 @@ def delete_user(
     return {
         "message": "User deleted successfully",
         "id": user_id
+    }
+
+  
+  # LOGIN
+def login_user(
+    user: UserLogin,
+    db: Session = Depends(get_db)
+):
+    logged_user = user_service.login_user(
+        db,
+        user.email,
+        user.password
+    )
+
+    if logged_user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    return {
+        "message": "Login successful",
+        "user": {
+            "id": logged_user.id,
+            "name": logged_user.name,
+            "email": logged_user.email,
+            "age": logged_user.age
+        }
     }

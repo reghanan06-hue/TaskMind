@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select, or_
-
 from models.user_model import User
+from utils.security import hash_password,verify_password
 
 
 # CREATE
@@ -23,7 +23,8 @@ def create_user(db: Session, user):
     new_user = User(
         name=user.name,
         email=user.email,
-        age=user.age
+        password=hash_password(user.password),
+        age=user.age,
     )
 
     db.add(new_user)
@@ -97,3 +98,20 @@ def delete_user(db: Session, user_id: int):
     db.commit()
 
     return True
+
+    # LOGIN
+def login_user(db: Session, email: str, password: str):
+
+    statement = select(User).where(
+        User.email.ilike(email)
+    )
+
+    user = db.scalar(statement)
+
+    if user is None:
+        return None
+
+    if not verify_password(password, user.password):
+        return None
+
+    return user

@@ -23,7 +23,11 @@ class User(Base):
         nullable=False,
         index=True
     )
-
+    password: Mapped[str] = mapped_column(
+    String(255),
+    nullable=False
+   )   
+    
     age: Mapped[int] = mapped_column(
         Integer,
         nullable=False
